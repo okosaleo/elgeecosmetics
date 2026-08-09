@@ -1,14 +1,13 @@
-import type { NextConfig } from "next";
-
-const nextConfig: NextConfig = {
+/** @type {import('next').NextConfig} */
+const nextConfig = {
   typescript: {
     ignoreBuildErrors: true,
   },
   serverExternalPackages: ['pg', 'pg-types', 'pg-connection-string', 'pg-pool', 'pgpass'],
   outputFileTracingIncludes: {
     '/**': [
-    './node_modules/pg/**',
-  ],
+      './node_modules/pg/**',
+    ],
   },
   reactCompiler: true,
   images: {

@@ -1,0 +1,44 @@
+steps:
+  # Build AND publish directly to Artifact Registry (skips local docker daemon).
+  # NEXT_PUBLIC_* vars must be passed here — they get inlined into the JS bundle
+  # at build time and can't be added later at deploy/runtime.
+  - name: 'gcr.io/k8s-skaffold/pack'
+    entrypoint: 'pack'
+    args:
+      - build
+      - '--builder=gcr.io/buildpacks/builder:latest'
+      - '--publish'
+      - '--env=NEXT_PUBLIC_PAYSTACK_PUBLIC_KEY=$_PAYSTACK_PUBLIC_KEY'
+      - '--env=NEXT_PUBLIC_SITE_URL=$_SITE_URL'
+      - '$_AR_HOSTNAME/$_AR_PROJECT_ID/$_AR_REPOSITORY/$_SERVICE_NAME:$COMMIT_SHA'
+
+  # Deploy to Cloud Run. Uses cloudsdktool image (NOT gcr.io/google-cloud-sdk/slim,
+  # which 404s with a permissions error on this project).
+  - name: 'gcr.io/google.com/cloudsdktool/cloud-sdk:slim'
+    entrypoint: 'gcloud'
+    args:
+      - 'run'
+      - 'deploy'
+      - '$_SERVICE_NAME'
+      - '--image=$_AR_HOSTNAME/$_AR_PROJECT_ID/$_AR_REPOSITORY/$_SERVICE_NAME:$COMMIT_SHA'
+      - '--region=$_DEPLOY_REGION'
+      - '--set-env-vars=BETTER_AUTH_URL=$_BETTER_AUTH_URL,NEXT_PUBLIC_SITE_URL=$_SITE_URL,NEXT_PUBLIC_PAYSTACK_PUBLIC_KEY=$_PAYSTACK_PUBLIC_KEY,GOOGLE_CLIENT_ID=$_GOOGLE_CLIENT_ID'
+      - '--set-secrets=BETTER_AUTH_SECRET=ELGEE_BETTER_AUTH_SECRET:latest,DATABASE_URL=ELGEE_DATABASE_URL:latest,UPLOADTHING_TOKEN=ELGEE_UPLOADTHING_TOKEN:latest,UPLOADTHING_SECRET=ELGEE_UPLOADTHING_SECRET:latest,UPLOADTHING_APP_ID=ELGEE_UPLOADTHING_APP_ID:latest,PAYSTACK_SECRET_KEY=ELGEE_PAYSTACK_SECRET_KEY:latest,GOOGLE_CLIENT_SECRET=ELGEE_GOOGLE_CLIENT_SECRET:latest'
+
+# NOTE: deliberately no top-level `images:` block — with --publish, the image
+# never lands in the local Docker daemon, so Cloud Build can't "find" it there
+# to satisfy that check even though it's already pushed and deployed fine.
+
+substitutions:
+  _SERVICE_NAME: 'elgeecosmetics'
+  _DEPLOY_REGION: 'europe-west1'
+  _AR_HOSTNAME: 'europe-west1-docker.pkg.dev'
+  _AR_PROJECT_ID: 'gen-lang-client-0488444020'
+  _AR_REPOSITORY: 'cloud-run-source-deploy'
+  _BETTER_AUTH_URL: 'https://elgeecosmetics.com'
+  _SITE_URL: 'https://elgeecosmetics.com'
+  _PAYSTACK_PUBLIC_KEY: 'pk_live_f9be6c1762ceb6167978d3a3e946d355b11ae2ee'
+  _GOOGLE_CLIENT_ID: '457408247396-r9srfmjprgr5glk79d3hip412pac67jk.apps.googleusercontent.com'
+
+options:
+  logging: CLOUD_LOGGING_ONLY

@@ -8,14 +8,16 @@ import { auth } from "@/lib/auth";
 export async function GET(request: Request) {
   const session = await auth.api.getSession({ headers: await headers() });
 
-  const url = new URL(request.url);
+  // request.url can resolve to an internal/localhost origin behind
+  // Amplify's SSR compute — use the known public URL instead.
+  const origin = process.env.BETTER_AUTH_URL as string;
 
   if (!session) {
-    return NextResponse.redirect(new URL("/login", url.origin));
+    return NextResponse.redirect(new URL("/login", origin));
   }
 
   const role = (session.user as { role?: string }).role;
   return NextResponse.redirect(
-    new URL(role === "admin" ? "/admin" : "/shop", url.origin)
+    new URL(role === "admin" ? "/admin" : "/shop", origin)
   );
 }
