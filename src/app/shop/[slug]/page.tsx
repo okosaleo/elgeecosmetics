@@ -7,7 +7,7 @@ import type { OptionView, VariantView } from "@/lib/variant-utils";
 import { ProductGallery } from "../components/product-gallery";
 import { ProductBuyBox } from "../components/product-buy-box";
 import { ProductReviews } from "../components/product-reviews";
-import { TikTokViewContent } from "@/app/components/tiktok-pageview";
+import { TikTokViewContent } from "@/app/components/tiktok-view-content";
 
 
 export default async function ProductPage({
