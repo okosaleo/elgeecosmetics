@@ -13,6 +13,7 @@ import {
   removeCartItem as removeItemAction,
 } from "@/app/cart/actions";
 import type { CartSummary } from "@/lib/cart";
+import { trackAddToCart } from "@/lib/tiktok-client";
 
 type CartContextValue = {
   cart: CartSummary;
@@ -62,6 +63,7 @@ export function CartProvider({
         return false;
       }
       setCart(result.summary);
+      trackAddToCart(result.added);
       return true;
     },
     []

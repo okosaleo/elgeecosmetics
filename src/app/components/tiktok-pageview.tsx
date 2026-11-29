@@ -1,24 +1,22 @@
 "use client";
 
-import { usePathname } from "next/navigation";
-import { useEffect, useRef } from "react";
+import { useEffect } from "react";
+import { trackViewContent } from "@/lib/tiktok-client";
 
-export function TikTokPageView() {
-  const pathname = usePathname();
-  const first = useRef(true);
-
+export function TikTokViewContent({
+  id,
+  name,
+  price,
+  brand,
+}: {
+  id: string;
+  name: string;
+  price: number; // kobo
+  brand?: string | null;
+}) {
   useEffect(() => {
-    const ttclid = new URLSearchParams(window.location.search).get("ttclid");
-    if (ttclid) {
-      document.cookie = `ttclid=${encodeURIComponent(ttclid)}; max-age=${60 * 60 * 24 * 90}; path=/; SameSite=Lax; Secure`;
-    }
-
-    if (first.current) {
-      first.current = false;
-      return;
-    }
-    (window as any).ttq?.page();
-  }, [pathname]);
+    trackViewContent({ id, name, price, brand });
+  }, [id, name, price, brand]);
 
   return null;
 }

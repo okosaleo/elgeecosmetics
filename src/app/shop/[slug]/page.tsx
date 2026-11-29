@@ -7,6 +7,7 @@ import type { OptionView, VariantView } from "@/lib/variant-utils";
 import { ProductGallery } from "../components/product-gallery";
 import { ProductBuyBox } from "../components/product-buy-box";
 import { ProductReviews } from "../components/product-reviews";
+import { TikTokViewContent } from "@/app/components/tiktok-pageview";
 
 export default async function ProductPage({
   params,
@@ -20,6 +21,7 @@ export default async function ProductPage({
       where: { slug },
       include: {
         category: { select: { name: true } },
+        brand: { select: { name: true } },
         images: { orderBy: { position: "asc" } },
         options: {
           orderBy: { position: "asc" },
@@ -63,6 +65,13 @@ export default async function ProductPage({
 
   return (
     <div>
+      <TikTokViewContent
+        id={product.id}
+        name={product.name}
+        price={product.basePrice}
+        brand={product.brand?.name}
+      />
+
       <SimpleNav title="ELGEECOSMETICS" />
 
       <div className="grid grid-cols-1 md:grid-cols-2">

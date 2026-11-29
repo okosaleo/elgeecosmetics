@@ -7,11 +7,24 @@ type ActionResult =
   | { ok: true; summary: CartSummary }
   | { ok: false; error: string };
 
+type AddToCartResult =
+  | {
+      ok: true;
+      summary: CartSummary;
+      added: {
+        id: string; // product id, same content_id used everywhere
+        name: string;
+        price: number; // kobo, variant price if a variant was chosen
+        quantity: number;
+      };
+    }
+  | { ok: false; error: string };
+
 export async function addToCart(
   productId: string,
   variantId: string | null,
   quantity: number = 1
-): Promise<ActionResult> {
+): Promise<AddToCartResult> {
   if (quantity < 1) return { ok: false, error: "Invalid quantity." };
 
   const product = await prisma.product.findUnique({
@@ -55,7 +68,16 @@ export async function addToCart(
   }
 
   const updated = await getOrCreateCart();
-  return { ok: true, summary: toCartSummary(updated) };
+  return {
+    ok: true,
+    summary: toCartSummary(updated),
+    added: {
+      id: product.id,
+      name: product.name,
+      price: variant?.price ?? product.basePrice,
+      quantity,
+    },
+  };
 }
 
 export async function updateCartItemQuantity(
