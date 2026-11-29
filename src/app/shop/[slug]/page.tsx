@@ -9,6 +9,7 @@ import { ProductBuyBox } from "../components/product-buy-box";
 import { ProductReviews } from "../components/product-reviews";
 import { TikTokViewContent } from "@/app/components/tiktok-pageview";
 
+
 export default async function ProductPage({
   params,
 }: {
