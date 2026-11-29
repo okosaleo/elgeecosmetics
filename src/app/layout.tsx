@@ -15,6 +15,7 @@ import { DEFAULT_DESCRIPTION, SITE_NAME, SITE_URL } from "@/lib/seo";
 import { JsonLd } from "@/components/seo/json-ld";
 import { PageLoader } from "./components/page-loader";
 import { TikTokPixel } from "./components/tiktok-pixel";
+import { TikTokPageView } from "./components/tiktok-pageview";
 
 const figtree = Figtree({subsets:['latin'],variable:'--font-sans'});
 
@@ -81,6 +82,7 @@ const cartSummary = toCartSummary(cart);
       <body className="min-h-full flex flex-col">
          <PageLoader />
          <TikTokPixel />
+         <TikTokPageView />
         <NextSSRPlugin
           /**
            * The `extractRouterConfig` will extract **only** the route configs

@@ -1,6 +1,6 @@
 import Script from "next/script";
 
-const PIXEL_ID = "DC67UK3C77UE3V3A9520";
+const PIXEL_ID = "DC6850RC77U703IGSSD0";
 
 export function TikTokPixel() {
   return (
