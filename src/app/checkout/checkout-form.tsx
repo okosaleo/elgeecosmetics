@@ -82,6 +82,9 @@ export function CheckoutForm({
   const [estimating, setEstimating] = useState(false);
   const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
+  // Holds the order details for the TikTok browser events
+  const orderInfoRef = useRef<{ orderNumber: string; amount: number } | null>(null);
+
   const initializePayment = usePaystackPayment(
     payConfig ?? { reference: "", email, amount: 0, publicKey: PUBLIC_KEY }
   );
@@ -93,6 +96,17 @@ export function CheckoutForm({
       onSuccess: async (transaction: { reference: string }) => {
         const result = await verifyPaystackPayment(transaction.reference);
         if (result.ok) {
+          if (!result.alreadyProcessed && orderInfoRef.current) {
+            (window as any).ttq?.track(
+              "Purchase",
+              {
+                value: orderInfoRef.current.amount / 100,
+                currency: "NGN",
+                content_type: "product",
+              },
+              { event_id: result.orderNumber }
+            );
+          }
           router.push(`/order/${result.orderNumber}/confirmation`);
         } else {
           setError(
@@ -110,10 +124,8 @@ export function CheckoutForm({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [payConfig]);
 
-  // Live shipping estimate — recalculated whenever the selected saved
-  // address changes, or (debounced) once all required new-address fields
-  // are filled in. This is display-only; the real charge is recalculated
-  // server-side at payment time regardless of what's shown here.
+  // Live shipping estimate — display-only; the real charge is recalculated
+  // server-side at payment time.
   useEffect(() => {
     if (debounceRef.current) clearTimeout(debounceRef.current);
 
@@ -130,9 +142,11 @@ export function CheckoutForm({
       return;
     }
 
-    // mode === "new"
     const ready =
-      newAddress.line1.trim() && newAddress.city.trim() && newAddress.state.trim() && newAddress.country.trim();
+      newAddress.line1.trim() &&
+      newAddress.city.trim() &&
+      newAddress.state.trim() &&
+      newAddress.country.trim();
 
     if (!ready) {
       setShipping(null);
@@ -189,6 +203,14 @@ export function CheckoutForm({
       setError(result.error);
       return;
     }
+
+    orderInfoRef.current = { orderNumber: result.orderNumber, amount: result.amount };
+
+    (window as any).ttq?.track(
+      "InitiateCheckout",
+      { value: result.amount / 100, currency: "NGN", content_type: "product" },
+      { event_id: `ic_${result.orderNumber}` }
+    );
 
     setPayConfig({
       reference: result.reference,

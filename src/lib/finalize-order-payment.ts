@@ -1,6 +1,7 @@
 import "server-only";
 import { prisma } from "@/lib/prisma";
 import { verifyPaystackTransaction } from "@/lib/paystack";
+import { sendTikTokPurchase } from "@/lib/tiktok-purchase";
 
 type FinalizeResult =
   | { ok: true; alreadyProcessed: boolean; orderNumber: string }
@@ -82,6 +83,10 @@ export async function finalizeOrderPayment(reference: string): Promise<FinalizeR
       await tx.cartItem.deleteMany({ where: { cartId: cart.id } });
     }
   });
+
+  // Fire the server-side TikTok Purchase event. It never throws, so a
+  // tracking failure can't break the payment flow.
+  await sendTikTokPurchase(payment.order.orderNumber);
 
   return { ok: true, alreadyProcessed: false, orderNumber: payment.order.orderNumber };
 }

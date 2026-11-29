@@ -417,6 +417,11 @@ model Order {
   shippingFee Int @default(0)
   total       Int
 
+  ip         String?
+  userAgent  String?
+  ttclid     String?
+  ttp        String?
+
   couponId String?
   coupon   Coupon? @relation(fields: [couponId], references: [id])
 

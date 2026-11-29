@@ -1,7 +1,7 @@
 "use server";
 
 import { z } from "zod";
-import { headers } from "next/headers";
+import { headers, cookies } from "next/headers";
 import { prisma } from "@/lib/prisma";
 import { auth } from "@/lib/auth";
 import { getOrCreateCart } from "@/lib/cart";
@@ -35,10 +35,20 @@ type InitResult =
   | { ok: false; error: string };
 
 export async function initializeCheckout(input: unknown): Promise<InitResult> {
-  const session = await auth.api.getSession({ headers: await headers() });
+  const reqHeaders = await headers();
+  const session = await auth.api.getSession({ headers: reqHeaders });
   if (!session?.user) {
     return { ok: false, error: "Please log in to check out." };
   }
+
+  // TikTok attribution data — only available during the customer's own request.
+  const cookieStore = await cookies();
+  const tracking = {
+    ip: reqHeaders.get("x-forwarded-for")?.split(",")[0]?.trim() ?? null,
+    userAgent: reqHeaders.get("user-agent"),
+    ttclid: cookieStore.get("ttclid")?.value ?? null,
+    ttp: cookieStore.get("_ttp")?.value ?? null,
+  };
 
   const parsed = checkoutInputSchema.safeParse(input);
   if (!parsed.success) {
@@ -153,6 +163,10 @@ export async function initializeCheckout(input: unknown): Promise<InitResult> {
         subtotal,
         shippingFee,
         total,
+        ip: tracking.ip,
+        userAgent: tracking.userAgent,
+        ttclid: tracking.ttclid,
+        ttp: tracking.ttp,
         items: { create: lineItems },
       },
     });
